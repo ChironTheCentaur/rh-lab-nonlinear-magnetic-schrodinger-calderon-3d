@@ -5,6 +5,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 module
 
 public import Mathlib
+import MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D
 import MathlibExt.Analysis.Scattering.NonlinearMagneticFieldRecovery3D
 import MathlibExt.Analysis.Scattering.NonlinearMagneticFieldStability3D
 import MathlibExt.Analysis.Scattering.NonlinearNonzeroFieldMagneticCalderon3D
@@ -135,6 +136,19 @@ def HasMagFourierBound (L : ℝ) (A : R3 → R3) (ε_A : ℝ) : Prop :=
       (∀ ε > 0, ∃ M₀ : Finset (Fin 3 → ℤ), ∀ M : Finset (Fin 3 → ℤ), M₀ ⊆ M →
         ∀ j : Fin 3, ∀ x ∈ boxSetND b3 L,
           ‖(⟪b j, A x⟫ : ℂ) - magPotTruncM b (2 * L) aHat M j x‖ ≤ ε)
+
+def VanishesPosFace0 (L : ℝ) (g_re g_im : R3 → ℝ) : Prop :=
+  ∀ x : R3, x 0 = L / 2 → g_re x = 0 ∧ g_im x = 0
+
+def HasEqualWeakH1IsakovMagDtN (L : ℝ) (A₁ A₂ : R3 → R3) (q₁ q₂ : R3 → ℝ) : Prop :=
+  ∀ (g_re g_im h_re h_im : R3 → ℝ),
+    ContDiff ℝ 2 g_re → ContDiff ℝ 2 g_im → ContDiff ℝ 2 h_re → ContDiff ℝ 2 h_im →
+    VanishesPosFace0 L g_re g_im → VanishesPosFace0 L h_re h_im →
+    ∀ Gr Gi Hr Hi U₁r U₁i U₂r U₂i : H1Ambient L,
+      IsH1Jet L g_re Gr → IsH1Jet L g_im Gi → IsH1Jet L h_re Hr → IsH1Jet L h_im Hi →
+      IsWeakMagSchrodSol L A₁ q₁ U₁r U₁i → U₁r - Gr ∈ H10Box3 L → U₁i - Gi ∈ H10Box3 L →
+      IsWeakMagSchrodSol L A₂ q₂ U₂r U₂i → U₂r - Gr ∈ H10Box3 L → U₂i - Gi ∈ H10Box3 L →
+      magSchrodForm L A₁ q₁ U₁r U₁i Hr Hi = magSchrodForm L A₂ q₂ U₂r U₂i Hr Hi
 
 section MagH1Bridge
 
@@ -545,6 +559,115 @@ private lemma hasWeakH1MagDtNClose_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L
       ← h1CNorm_eq g, ← h1CNorm_eq h] at hmain
     exact hmain
 
+private lemma hasEqualWeakH1IsakovMagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L)
+    (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMq : 0 ≤ M_q)
+    {A₁ A₂ : R3 → R3} (hA₁_c : Continuous A₁) (hA₂_c : Continuous A₂)
+    (hA₁_b : ∀ x ∈ closedBox3 L, ‖A₁ x‖ ≤ M_A1) (hA₂_b : ∀ x ∈ closedBox3 L, ‖A₂ x‖ ≤ M_A2)
+    {q₁ q₂ : R3 → ℝ} (hq₁_c : Continuous q₁) (hq₂_c : Continuous q₂)
+    (hq₁_b : ∀ x ∈ closedBox3 L, |q₁ x| ≤ M_q) (hq₂_b : ∀ x ∈ closedBox3 L, |q₂ x| ≤ M_q)
+    (hq₁_m : ∀ x ∈ closedBox3 L, q_min ≤ q₁ x) (hq₂_m : ∀ x ∈ closedBox3 L, q_min ≤ q₂ x)
+    (hcoerc1 : M_A1 ^ 2 - q_min < 6 / L ^ 2) (hcoerc2 : M_A2 ^ 2 - q_min < 6 / L ^ 2) :
+    HasEqualWeakH1IsakovMagDtN L A₁ A₂ q₁ q₂ ↔
+      MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D.HasEqualWeakH1IsakovMagDtN
+        hL hMA1 hMA2 hMq hA₁_c hA₂_c hA₁_b hA₂_b hq₁_c hq₂_c hq₁_b hq₂_b hq₁_m hq₂_m hcoerc1 hcoerc2 := by
+  constructor
+  · intro heq w₁ w₂ hw₁ hw₂ hv₁ hv₂
+    have h1r : ContDiff ℝ 2 (fun x => (w₁ x).re) := Complex.reCLM.contDiff.comp hw₁
+    have h1i : ContDiff ℝ 2 (fun x => (w₁ x).im) := Complex.imCLM.contDiff.comp hw₁
+    have h2r : ContDiff ℝ 2 (fun x => (w₂ x).re) := Complex.reCLM.contDiff.comp hw₂
+    have h2i : ContDiff ℝ 2 (fun x => (w₂ x).im) := Complex.imCLM.contDiff.comp hw₂
+    let g := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag L hL
+      (fun x => (w₁ x).re) (fun x => (w₁ x).im) (h1r.of_le (by norm_num)) (h1i.of_le (by norm_num))
+    let h := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag L hL
+      (fun x => (w₂ x).re) (fun x => (w₂ x).im) (h2r.of_le (by norm_num)) (h2i.of_le (by norm_num))
+    let U₁ := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodLift
+      hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b hq₁_m hcoerc1 g
+    let U₂ := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodLift
+      hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g
+    have hsp1 := (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
+      hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b hq₁_m hcoerc1 g).choose_spec.1
+    have hsp2 := (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
+      hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g).choose_spec.1
+    unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
+    rw [magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b]
+    exact heq _ _ _ _ h1r h1i h2r h2i
+      (fun x hx => ⟨congrArg Complex.re (hv₁ x hx), congrArg Complex.im (hv₁ x hx)⟩)
+      (fun x hx => ⟨congrArg Complex.re (hv₂ x hx), congrArg Complex.im (hv₂ x hx)⟩)
+      g.ofLp.1.1 g.ofLp.2.1 h.ofLp.1.1 h.ofLp.2.1 U₁.ofLp.1.1 U₁.ofLp.2.1 U₂.ofLp.1.1 U₂.ofLp.2.1
+      (isH1Jet_embH1 hL (h1r.of_le (by norm_num))) (isH1Jet_embH1 hL (h1i.of_le (by norm_num)))
+      (isH1Jet_embH1 hL (h2r.of_le (by norm_num))) (isH1Jet_embH1 hL (h2i.of_le (by norm_num)))
+      ((isWeakMagSchrodSol_iff hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b U₁.ofLp.1.1 U₁.ofLp.2.1).mpr
+        ⟨U₁.ofLp.1.2, U₁.ofLp.2.2, hsp1.2⟩)
+      ((mem_H10Box3_iff hL (U₁.ofLp.1.1 - g.ofLp.1.1)).mpr ⟨(U₁.ofLp.1 - g.ofLp.1).2, hsp1.1.1⟩)
+      ((mem_H10Box3_iff hL (U₁.ofLp.2.1 - g.ofLp.2.1)).mpr ⟨(U₁.ofLp.2 - g.ofLp.2).2, hsp1.1.2⟩)
+      ((isWeakMagSchrodSol_iff hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b U₂.ofLp.1.1 U₂.ofLp.2.1).mpr
+        ⟨U₂.ofLp.1.2, U₂.ofLp.2.2, hsp2.2⟩)
+      ((mem_H10Box3_iff hL (U₂.ofLp.1.1 - g.ofLp.1.1)).mpr ⟨(U₂.ofLp.1 - g.ofLp.1).2, hsp2.1.1⟩)
+      ((mem_H10Box3_iff hL (U₂.ofLp.2.1 - g.ofLp.2.1)).mpr ⟨(U₂.ofLp.2 - g.ofLp.2).2, hsp2.1.2⟩)
+  · intro heq g_re g_im h_re h_im hgr hgi hhr hhi hvg hvh Gr Gi Hr Hi U₁r U₁i U₂r U₂i
+      hGr hGi hHr hHi hU1 hs1r hs1i hU2 hs2r hs2i
+    let w₁ : R3 → ℂ := fun x => Complex.ofReal (g_re x) + Complex.ofReal (g_im x) * Complex.I
+    let w₂ : R3 → ℂ := fun x => Complex.ofReal (h_re x) + Complex.ofReal (h_im x) * Complex.I
+    have hw₁ : ContDiff ℝ 2 w₁ :=
+      (Complex.ofRealCLM.contDiff.comp hgr).add
+        ((Complex.ofRealCLM.contDiff.comp hgi).mul contDiff_const)
+    have hw₂ : ContDiff ℝ 2 w₂ :=
+      (Complex.ofRealCLM.contDiff.comp hhr).add
+        ((Complex.ofRealCLM.contDiff.comp hhi).mul contDiff_const)
+    have hv₁ : MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D.VanishesPosFace0 L w₁ :=
+      fun x hx => by simp [w₁, (hvg x hx).1, (hvg x hx).2]
+    have hv₂ : MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D.VanishesPosFace0 L w₂ :=
+      fun x hx => by simp [w₂, (hvh x hx).1, (hvh x hx).2]
+    have hw1r : (fun x => (w₁ x).re) = g_re := funext fun x => by simp [w₁]
+    have hw1i : (fun x => (w₁ x).im) = g_im := funext fun x => by simp [w₁]
+    have hw2r : (fun x => (w₂ x).re) = h_re := funext fun x => by simp [w₂]
+    have hw2i : (fun x => (w₂ x).im) = h_im := funext fun x => by simp [w₂]
+    have hdt := heq w₁ w₂ hw₁ hw₂ hv₁ hv₂
+    let g := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag L hL
+      g_re g_im (hgr.of_le (by norm_num)) (hgi.of_le (by norm_num))
+    let h := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag L hL
+      h_re h_im (hhr.of_le (by norm_num)) (hhi.of_le (by norm_num))
+    have hGrE := eq_embH1_of_isH1Jet hL (hgr.of_le (by norm_num)) hGr
+    have hGiE := eq_embH1_of_isH1Jet hL (hgi.of_le (by norm_num)) hGi
+    have hHrE := eq_embH1_of_isH1Jet hL (hhr.of_le (by norm_num)) hHr
+    have hHiE := eq_embH1_of_isH1Jet hL (hhi.of_le (by norm_num)) hHi
+    obtain ⟨hU1rm, hU1im, hU1sol⟩ := (isWeakMagSchrodSol_iff hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b U₁r U₁i).mp hU1
+    obtain ⟨hU2rm, hU2im, hU2sol⟩ := (isWeakMagSchrodSol_iff hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b U₂r U₂i).mp hU2
+    obtain ⟨_, hs1rm⟩ := (mem_H10Box3_iff hL (U₁r - Gr)).mp hs1r
+    obtain ⟨_, hs1im⟩ := (mem_H10Box3_iff hL (U₁i - Gi)).mp hs1i
+    obtain ⟨_, hs2rm⟩ := (mem_H10Box3_iff hL (U₂r - Gr)).mp hs2r
+    obtain ⟨_, hs2im⟩ := (mem_H10Box3_iff hL (U₂i - Gi)).mp hs2i
+    let U₁c : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.H1CBox3 L :=
+      WithLp.toLp 2 (⟨U₁r, hU1rm⟩, ⟨U₁i, hU1im⟩)
+    let U₂c : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.H1CBox3 L :=
+      WithLp.toLp 2 (⟨U₂r, hU2rm⟩, ⟨U₂i, hU2im⟩)
+    have hU1eq : U₁c = MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodLift
+        hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b hq₁_m hcoerc1 g :=
+      (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
+        hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b hq₁_m hcoerc1 g).choose_spec.2 U₁c
+        ⟨⟨by convert hs1rm using 1; exact Subtype.ext (by simp [U₁c, g, MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag, hGrE]),
+          by convert hs1im using 1; exact Subtype.ext (by simp [U₁c, g, MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag, hGiE])⟩,
+          hU1sol⟩
+    have hU2eq : U₂c = MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodLift
+        hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g :=
+      (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
+        hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g).choose_spec.2 U₂c
+        ⟨⟨by convert hs2rm using 1; exact Subtype.ext (by simp [U₂c, g, MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag, hGrE]),
+          by convert hs2im using 1; exact Subtype.ext (by simp [U₂c, g, MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag, hGiE])⟩,
+          hU2sol⟩
+    have hdt' : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
+          hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b hq₁_m hcoerc1 g h =
+        MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
+          hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g h := by
+      simpa only [hw1r, hw1i, hw2r, hw2i] using hdt
+    unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN at hdt'
+    rw [← hU1eq, ← hU2eq,
+      magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b] at hdt'
+    rw [hHrE, hHiE]
+    exact hdt'
+
 end MagH1Bridge
 
 theorem nonlinear_magField_recovery_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : ℝ} (hL : 0 < L)
@@ -859,6 +982,90 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
       linarith
     rw [integral_const_mul] at hpos_int
     intro hz; rw [hz, mul_zero] at hpos_int; exact lt_irrefl 0 hpos_int
+
+theorem isakov_partial_data_full_magSchrod_uniqueness_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : ℝ}
+    (hL : 0 < L) (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMdA : 0 ≤ M_dA) (hMddA : 0 ≤ M_ddA)
+    (hMq : 0 ≤ M_q) {A₁ A₂ : R3 → R3}
+    (hA₁_cd : ∀ j : Fin 3, ContDiff ℝ 2 (fun x => A₁ x j))
+    (hA₂_cd : ∀ j : Fin 3, ContDiff ℝ 2 (fun x => A₂ x j))
+    (hA₁_supp : ∀ x, x ∉ boxSetND b3 L → A₁ x = 0)
+    (hA₂_supp : ∀ x, x ∉ boxSetND b3 L → A₂ x = 0)
+    (hA₁_c : Continuous A₁) (hA₂_c : Continuous A₂)
+    (hA₁_b : ∀ x ∈ closedBox3 L, ‖A₁ x‖ ≤ M_A1) (hA₂_b : ∀ x ∈ closedBox3 L, ‖A₂ x‖ ≤ M_A2)
+    (hdA₁_b : ∀ j k : Fin 3, ∀ x ∈ closedBox3 L, |dirDerivR b3 k (fun y => A₁ y j) x| ≤ M_dA)
+    (hdA₂_b : ∀ j k : Fin 3, ∀ x ∈ closedBox3 L, |dirDerivR b3 k (fun y => A₂ y j) x| ≤ M_dA)
+    (hddA₁_b : ∀ j k m : Fin 3, ∀ x ∈ closedBox3 L,
+      |dirDerivR b3 m (dirDerivR b3 k (fun y => A₁ y j)) x| ≤ M_ddA)
+    (hddA₂_b : ∀ j k m : Fin 3, ∀ x ∈ closedBox3 L,
+      |dirDerivR b3 m (dirDerivR b3 k (fun y => A₂ y j)) x| ≤ M_ddA)
+    (hsmall1 : 6 * (6 * Real.sqrt 2 * (2 * L) * M_dA + M_A1) * (4 * L) < 1 / 2)
+    (hsmall2 : 6 * (6 * Real.sqrt 2 * (2 * L) * M_dA + M_A2) * (4 * L) < 1 / 2)
+    {q₁ q₂ : R3 → ℝ} (hq₁_c : Continuous q₁) (hq₂_c : Continuous q₂)
+    (hq₁_supp : ∀ x, x ∉ boxSetND b3 L → q₁ x = 0)
+    (hq₂_supp : ∀ x, x ∉ boxSetND b3 L → q₂ x = 0)
+    (hq₁_b : ∀ x ∈ closedBox3 L, |q₁ x| ≤ M_q) (hq₂_b : ∀ x ∈ closedBox3 L, |q₂ x| ≤ M_q)
+    (hq₁_m : ∀ x ∈ closedBox3 L, q_min ≤ q₁ x) (hq₂_m : ∀ x ∈ closedBox3 L, q_min ≤ q₂ x)
+    (hcoerc1 : M_A1 ^ 2 - q_min < 6 / L ^ 2) (hcoerc2 : M_A2 ^ 2 - q_min < 6 / L ^ 2)
+    (heq : HasEqualWeakH1IsakovMagDtN L A₁ A₂ q₁ q₂) :
+    (∀ x ∈ closedBox3 L, curl3D A₁ x = curl3D A₂ x) ∧
+    (∀ x ∈ closedBox3 L, q₁ x = q₂ x) ∧
+    (∃ φ : R3 → ℝ, ContDiff ℝ 2 φ ∧ VanishesBoxBdryR L φ ∧
+      ∀ x : R3, A₂ x = A₁ x + WithLp.toLp 2 (gradVec φ x)) :=
+  MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D.isakov_partial_data_full_magSchrod_uniqueness_3D
+    hL hMA1 hMA2 hMdA hMddA hMq hA₁_cd hA₂_cd hA₁_supp hA₂_supp hA₁_c hA₂_c hA₁_b hA₂_b
+    hdA₁_b hdA₂_b hddA₁_b hddA₂_b hsmall1 hsmall2 hq₁_c hq₂_c hq₁_supp hq₂_supp hq₁_b hq₂_b
+    hq₁_m hq₂_m hcoerc1 hcoerc2
+    ((hasEqualWeakH1IsakovMagDtN_iff hL hMA1 hMA2 hMq hA₁_c hA₂_c hA₁_b hA₂_b
+      hq₁_c hq₂_c hq₁_b hq₂_b hq₁_m hq₂_m hcoerc1 hcoerc2).mp heq)
+
+theorem concrete_isakov_partial_data_mag_witness_3d :
+    ∃ (A₁ : R3 → R3) (q : R3 → ℝ) (M_A M_dA M_ddA : ℝ),
+      0 ≤ M_A ∧ 0 ≤ M_dA ∧ 0 ≤ M_ddA ∧
+      (∀ j : Fin 3, ContDiff ℝ 2 (fun x => A₁ x j)) ∧ Continuous A₁ ∧
+      (∀ x, x ∉ boxSetND b3 1 → A₁ x = 0) ∧
+      (∀ x ∈ closedBox3 1, ‖A₁ x‖ ≤ M_A) ∧
+      (∀ j k : Fin 3, ∀ x ∈ closedBox3 1, |dirDerivR b3 k (fun y => A₁ y j) x| ≤ M_dA) ∧
+      (∀ j k m : Fin 3, ∀ x ∈ closedBox3 1, |dirDerivR b3 m (dirDerivR b3 k (fun y => A₁ y j)) x| ≤ M_ddA) ∧
+      6 * (6 * Real.sqrt 2 * (2 * 1) * M_dA + M_A) * (4 * 1) < 1 / 2 ∧
+      M_A ^ 2 - 0 < 6 / (1 : ℝ) ^ 2 ∧
+      curl3D A₁ 0 ≠ 0 ∧
+      Continuous q ∧ (∀ x ∈ closedBox3 1, |q x| ≤ 1) ∧ (∀ x ∈ closedBox3 1, 0 ≤ q x) ∧
+      ¬ HasEqualWeakH1IsakovMagDtN 1 A₁ (fun _ => 0) (fun _ => 0) (fun _ => 0) ∧
+      ¬ HasEqualWeakH1IsakovMagDtN 1 A₁ A₁ (fun _ => 0) q := by
+  obtain ⟨A₁, M_A, M_dA, M_ddA, hMA, hMdA, hMddA, hA1cd, hA1s, hA1c, hA1b, hdA1b, hddA1b,
+    hsmall, hcoerc, hcurl_ne, hsep1, hsep2⟩ :=
+    MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D.concrete_isakov_partial_data_mag_witness_3D
+  have hq_bd : ∀ x ∈ closedBox3 1, |MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D x| ≤ 1 := fun x _ => by
+    unfold MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D
+    have h0 := MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.nonneg (x := x 0)
+    have h1 := MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.nonneg (x := x 1)
+    have h2 := MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.nonneg (x := x 2)
+    have l0 := MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.le_one (x := x 0)
+    have l1 := MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.le_one (x := x 1)
+    have l2 := MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.le_one (x := x 2)
+    rw [abs_of_nonneg (by positivity)]
+    exact (mul_le_mul (mul_le_mul l0 l1 h1 zero_le_one) l2 h2 (mul_nonneg zero_le_one zero_le_one)).trans_eq (by norm_num)
+  have hq_nn : ∀ x ∈ closedBox3 1, 0 ≤ MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D x := fun x _ => by
+    unfold MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D
+    exact mul_nonneg (mul_nonneg
+      MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.nonneg
+      MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.nonneg)
+      MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump1D.nonneg
+  refine ⟨A₁, MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D,
+    M_A, M_dA, M_ddA, hMA, hMdA, hMddA, hA1cd, hA1c, hA1s, hA1b, hdA1b, hddA1b,
+    hsmall, hcoerc, hcurl_ne,
+    MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D_contDiff.continuous,
+    hq_bd, hq_nn, ?_, ?_⟩
+  · intro heq
+    exact hsep1 ((hasEqualWeakH1IsakovMagDtN_iff (by norm_num : (0 : ℝ) < 1) hMA le_rfl (by norm_num : (0 : ℝ) ≤ 1)
+      hA1c continuous_const hA1b (fun _ _ => by simp) continuous_const continuous_const
+      (fun _ _ => by norm_num) (fun _ _ => by norm_num) (fun _ _ => le_rfl) (fun _ _ => le_rfl)
+      hcoerc (by norm_num)).mp heq)
+  · intro heq
+    exact hsep2 ((hasEqualWeakH1IsakovMagDtN_iff (by norm_num : (0 : ℝ) < 1) hMA hMA (by norm_num : (0 : ℝ) ≤ 1)
+      hA1c hA1c hA1b hA1b continuous_const
+      MathlibExt.Analysis.Scattering.NonlinearMagneticSchrodingerCalderon3D.witnessBump3D_contDiff.continuous
+      (fun _ _ => by norm_num) hq_bd (fun _ _ => le_rfl) hq_nn hcoerc hcoerc).mp heq)
 
 end NonlinearMagneticSchrodingerCalderon3DChallenge
 end

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Nonlinear 3D Magnetic Schrodinger Calderon — Joint Magnetic Field & Potential Recovery and Logarithmic Stability
+  name: "Nonlinear 3D Magnetic Schrodinger Calderon \u2014 Joint Magnetic Field & Potential Recovery and Logarithmic Stability"
   description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of the nonlinear 3D magnetic Schrodinger Calderon inverse boundary value problem directly in the realizable weak H^1(Q_L; C) Sobolev energy space (Sun 1993, Nakamura-Sun-Uhlmann 1995, Tzou 2008): (1) Stage 1 recovery of the magnetic field curl A_1 = curl A_2 and an explicit C^2 boundary-vanishing U(1) gauge phi (A_2 = A_1 + grad phi) from equal weak H^1 DtN maps with zero a priori equal-curl assumption; (2) full joint uniqueness recovering both curl A_1 = curl A_2 and q_1 = q_2; (3) unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 without equal-curl hypotheses; (4) unconditional O((log(1/delta))^(-2/7)) H^(-1)(Q_L) stability for q_1 - q_2 at genuinely nonzero magnetic field; and (5) explicit compactly supported C^infty nonzero-curl witnesses separating nonlinear weak H^1 magnetic DtN maps.'
   authors:
   - Skyler Niedzielski
@@ -41,9 +41,17 @@ sources:
   relationship: adapts
   author_endorsement: n/a
   note: Adapts logarithmic stability for the 3D magnetic Schrodinger problem to explicit unconditional H^(-1)(Q_L) rates O((log(1/delta))^(-2/15)) for curl A_1 - curl A_2 and O((log(1/delta))^(-2/7)) for q_1 - q_2 at nonzero magnetic field.
+- title: On uniqueness in the inverse conductivity problem with local data
+  authors:
+  - Victor Isakov
+  type: paper
+  location: Inverse Problems and Imaging 1 (2007), no. 1, 95-105; doi:10.3934/ipi.2007.1.95
+  relationship: adapts
+  author_endorsement: n/a
+  note: Adapts flat-face odd reflection across the inaccessible face Gamma_0 = {x_0 = L/2} to recover both curl A and q (up to U(1) gauge) from local partial-data Gamma x Gamma weak H^1 magnetic DtN pairings.
 completeness:
   scope: complete
-  note: All 5 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  note: All 7 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -97,5 +105,15 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Bridges to NonlinearMagneticFieldRecovery3D.concrete_nonlinear_magField_and_pot_witness_3D with explicit nonzero H^(-1) test pairing.
+  - source: Isakov local partial-data (Gamma x Gamma) joint recovery of curl A, q, and U(1) gauge with inaccessible face x_0 = L/2
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.isakov_partial_data_full_magSchrod_uniqueness_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges local partial-data weak H^1 magnetic DtN pairings to PartialDataNonlinearMagneticCalderon3D.isakov_partial_data_full_magSchrod_uniqueness_3D.
+  - source: Concrete nonzero-curl separation witness for Isakov local partial-data (Gamma x Gamma) weak H^1 magnetic DtN maps
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_isakov_partial_data_mag_witness_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to PartialDataNonlinearMagneticCalderon3D.concrete_isakov_partial_data_mag_witness_3D.
 acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 related_formalizations: []

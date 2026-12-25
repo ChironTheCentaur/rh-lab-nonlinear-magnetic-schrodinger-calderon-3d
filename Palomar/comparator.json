@@ -6,7 +6,9 @@
     "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_full_magSchrod_uniqueness_3d",
     "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_log_stability_3d",
     "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_nonzeroField_pot_log_stability_3d",
-    "NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_nonlinear_magField_and_pot_witness_3d"
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_nonlinear_magField_and_pot_witness_3d",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.isakov_partial_data_full_magSchrod_uniqueness_3d",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_isakov_partial_data_mag_witness_3d"
   ],
   "definition_names": [
     "NonlinearMagneticSchrodingerCalderon3DChallenge.Rd",
@@ -42,7 +44,9 @@
     "NonlinearMagneticSchrodingerCalderon3DChallenge.shiftedFreq",
     "NonlinearMagneticSchrodingerCalderon3DChallenge.shiftedMode",
     "NonlinearMagneticSchrodingerCalderon3DChallenge.magPotTruncM",
-    "NonlinearMagneticSchrodingerCalderon3DChallenge.HasMagFourierBound"
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.HasMagFourierBound",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.VanishesPosFace0",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.HasEqualWeakH1IsakovMagDtN"
   ],
   "permitted_axioms": [
     "propext",
