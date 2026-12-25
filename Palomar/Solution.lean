@@ -268,7 +268,15 @@ private lemma h1BoxNormSmooth_eq {L : ℝ} (hL : 0 < L) {φ : R3 → ℝ} (hφ :
   rw [← Real.sqrt_sq (norm_nonneg _),
     MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.h1_norm_sq_embH1 L hL φ hφ,
     h1BoxNormSmooth]
-  rfl
+  congr 1
+  refine integral_add ?_ ?_
+  · exact ((hφ.continuous.pow 2).continuousOn.integrableOn_compact
+      (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isCompact_closedBox3 L)).mono_set
+      (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 L)
+  · exact ((continuous_finset_sum _ fun j _ =>
+      ((hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const).pow 2).continuousOn.integrableOn_compact
+      (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isCompact_closedBox3 L)).mono_set
+      (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 L)
 
 private lemma h1CNorm_eq {L : ℝ}
     (g : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.H1CBox3 L) :
@@ -293,7 +301,7 @@ private lemma h1GradLp_coeFn' (L : ℝ)
   change (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM.compLp u.1 : R3 → R3) x = _
   rw [hx]
   ext j
-  simp [MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM, h1GradVec]
+  simp [MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM, h1GradVec]; rfl
 
 private lemma magCovReLp_coeFn' {L M_A : ℝ} (hMA : 0 ≤ M_A)
     {A : R3 → R3} (hA_c : Continuous A) (hA_b : ∀ x ∈ closedBox3 L, ‖A x‖ ≤ M_A)
@@ -733,12 +741,12 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
   obtain ⟨k, hk⟩ := hk_ex
   have hf_cont : Continuous (fun x => curl3D A₁ x k) := by
     fin_cases k
-    · exact (MathlibExt.Analysis.Scattering.WeakH1CalderonStability3D.continuous_dirDerivR b3 1 ((hA1cd 2).of_le (by norm_num))).sub
-        (MathlibExt.Analysis.Scattering.WeakH1CalderonStability3D.continuous_dirDerivR b3 2 ((hA1cd 1).of_le (by norm_num)))
-    · exact (MathlibExt.Analysis.Scattering.WeakH1CalderonStability3D.continuous_dirDerivR b3 2 ((hA1cd 0).of_le (by norm_num))).sub
-        (MathlibExt.Analysis.Scattering.WeakH1CalderonStability3D.continuous_dirDerivR b3 0 ((hA1cd 2).of_le (by norm_num)))
-    · exact (MathlibExt.Analysis.Scattering.WeakH1CalderonStability3D.continuous_dirDerivR b3 0 ((hA1cd 1).of_le (by norm_num))).sub
-        (MathlibExt.Analysis.Scattering.WeakH1CalderonStability3D.continuous_dirDerivR b3 1 ((hA1cd 0).of_le (by norm_num)))
+    · exact ((((hA1cd 2).of_le (by norm_num)).continuous_fderiv one_ne_zero).clm_apply continuous_const).sub
+        ((((hA1cd 1).of_le (by norm_num)).continuous_fderiv one_ne_zero).clm_apply continuous_const)
+    · exact ((((hA1cd 0).of_le (by norm_num)).continuous_fderiv one_ne_zero).clm_apply continuous_const).sub
+        ((((hA1cd 2).of_le (by norm_num)).continuous_fderiv one_ne_zero).clm_apply continuous_const)
+    · exact ((((hA1cd 1).of_le (by norm_num)).continuous_fderiv one_ne_zero).clm_apply continuous_const).sub
+        ((((hA1cd 0).of_le (by norm_num)).continuous_fderiv one_ne_zero).clm_apply continuous_const)
   obtain ⟨r0, hr0_pos, hr0⟩ := Metric.continuousAt_iff.mp (hf_cont.continuousAt (x := 0)) (|curl3D A₁ 0 k| / 2) (by positivity)
   set r : ℝ := min r0 (1 / 4)
   have hr_pos : 0 < r := lt_min hr0_pos (by norm_num)
@@ -797,11 +805,11 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
       · rw [one_mul, abs_of_pos h]
       · push Not at h; rw [abs_of_nonpos h]; ring
     have hsgn_abs : |sgn| = 1 := by dsimp only [sgn]; split_ifs <;> norm_num
-    have hpt_nn : ∀ x ∈ boxSetND b3 1, 0 ≤ sgn * (curl3D A₁ x k * φ x) := fun x _ => by
+    have hpt_nn : ∀ x : R3, 0 ≤ sgn * (curl3D A₁ x k * φ x) := fun x => by
       by_cases hmem : x ∈ Metric.ball (0 : R3) r
       · have hfd : |curl3D A₁ x k - curl3D A₁ 0 k| < |curl3D A₁ 0 k| / 2 := by
           simpa [Real.dist_eq] using hr0 (lt_of_lt_of_le (Metric.mem_ball.mp hmem) (min_le_left _ _))
-        have h1 : |sgn * curl3D A₁ x k - |curl3D A₁ 0 k|| < |curl3D A₁ 0 k| / 2 := by
+        have h1 : |sgn * curl3D A₁ x k - abs (curl3D A₁ 0 k)| < |curl3D A₁ 0 k| / 2 := by
           rw [← hsgn_f0, ← mul_sub, abs_mul, hsgn_abs, one_mul]; exact hfd
         have h2 := (abs_lt.mp h1).1
         have hmul : 0 ≤ (sgn * curl3D A₁ x k) * φ x := mul_nonneg (by linarith) b.nonneg
@@ -817,21 +825,19 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
           (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 1)
       have hmono1 : ∫ x in Metric.ball (0 : R3) (r / 2), sgn * (curl3D A₁ x k * φ x) ≤
           ∫ x in boxSetND b3 1, sgn * (curl3D A₁ x k * φ x) :=
-        setIntegral_mono_set hi_box
-          ((ae_restrict_iff' (MathlibExt.Analysis.Scattering.FaddeevCGOInversionND.measurableSet_boxSetND b3 1)).mpr
-            (Eventually.of_forall hpt_nn)) (Eventually.of_forall hcb_sub)
+        setIntegral_mono_set hi_box (Eventually.of_forall hpt_nn) (Eventually.of_forall hcb_sub)
       have hlow_ball : ∀ x ∈ Metric.ball (0 : R3) (r / 2),
           |curl3D A₁ 0 k| / 2 ≤ sgn * (curl3D A₁ x k * φ x) := fun x hx => by
         have hfd : |curl3D A₁ x k - curl3D A₁ 0 k| < |curl3D A₁ 0 k| / 2 := by
           simpa [Real.dist_eq] using hr0
             (lt_of_lt_of_le (lt_trans (Metric.mem_ball.mp hx) (by linarith : r / 2 < r)) (min_le_left _ _))
         have hφ1 : φ x = 1 := b.one_of_mem_closedBall (Metric.ball_subset_closedBall hx)
-        have h1 : |sgn * curl3D A₁ x k - |curl3D A₁ 0 k|| < |curl3D A₁ 0 k| / 2 := by
+        have h1 : |sgn * curl3D A₁ x k - abs (curl3D A₁ 0 k)| < |curl3D A₁ 0 k| / 2 := by
           rw [← hsgn_f0, ← mul_sub, abs_mul, hsgn_abs, one_mul]; exact hfd
         have h2 := (abs_lt.mp h1).1
         rw [hφ1, mul_one]; linarith
       have hi_c : IntegrableOn (fun _ : R3 => |curl3D A₁ 0 k| / 2) (Metric.ball (0 : R3) (r / 2)) volume :=
-        integrableOn_const (measure_ball_lt_top.ne)
+        integrableOn_const (hs := measure_ball_lt_top.ne)
       have hmono2 : ∫ _x in Metric.ball (0 : R3) (r / 2), |curl3D A₁ 0 k| / 2 ≤
           ∫ x in Metric.ball (0 : R3) (r / 2), sgn * (curl3D A₁ x k * φ x) :=
         setIntegral_mono_on hi_c (hi_box.mono_set hcb_sub) Metric.isOpen_ball.measurableSet hlow_ball
