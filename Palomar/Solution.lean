@@ -148,7 +148,7 @@ def HasEqualWeakH1IsakovMagDtN (L : ℝ) (A₁ A₂ : R3 → R3) (q₁ q₂ : R3
       IsH1Jet L g_re Gr → IsH1Jet L g_im Gi → IsH1Jet L h_re Hr → IsH1Jet L h_im Hi →
       IsWeakMagSchrodSol L A₁ q₁ U₁r U₁i → U₁r - Gr ∈ H10Box3 L → U₁i - Gi ∈ H10Box3 L →
       IsWeakMagSchrodSol L A₂ q₂ U₂r U₂i → U₂r - Gr ∈ H10Box3 L → U₂i - Gi ∈ H10Box3 L →
-      magSchrodForm L A₁ q₁ U₁r U₁i Hr Hi = magSchrodForm L A₂ q₂ U₂r U₂i Hr Hi
+      magSchrodBilin L A₁ q₁ U₁r U₁i Hr Hi = magSchrodBilin L A₂ q₂ U₂r U₂i Hr Hi
 
 section MagH1Bridge
 
@@ -365,14 +365,14 @@ private lemma magCovImLp_coeFn' {L M_A : ℝ} (hMA : 0 ≤ M_A)
   rw [hadd, Pi.add_apply, hn, Pi.neg_apply, hgr, hmv, hv]
   rfl
 
-private lemma magSchrodForm_eq_bilin {L M_A M_q : ℝ} (hMA : 0 ≤ M_A) (hMq : 0 ≤ M_q)
+private lemma magSchrodBilin_eq_bilin {L M_A M_q : ℝ} (hMA : 0 ≤ M_A) (hMq : 0 ≤ M_q)
     {A : R3 → R3} (hA_c : Continuous A) (hA_b : ∀ x ∈ closedBox3 L, ‖A x‖ ≤ M_A)
     {q : R3 → ℝ} (hq_c : Continuous q) (hq_b : ∀ x ∈ closedBox3 L, |q x| ≤ M_q)
     (u v : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.H1CBox3 L) :
-    MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.magSchrodForm
+    MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.magSchrodBilin
         hMA hMq hA_c hA_b hq_c hq_b u v =
       magSchrodBilin L A q u.ofLp.1.1 u.ofLp.2.1 v.ofLp.1.1 v.ofLp.2.1 := by
-  unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.magSchrodForm magSchrodBilin
+  unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.magSchrodBilin magSchrodBilin
   rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def,
     MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
   congr 1
@@ -403,14 +403,14 @@ private lemma isWeakMagSchrodSol_iff {L M_A M_q : ℝ} (hL : 0 < L) (hMA : 0 ≤
       ∃ (hUr : U_r ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L)
         (hUi : U_i ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L),
         ∀ v : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.H10CBox3 L hL,
-          MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.magSchrodForm
+          MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.magSchrodBilin
             hMA hMq hA_c hA_b hq_c hq_b
             (WithLp.toLp 2 (⟨U_r, hUr⟩, ⟨U_i, hUi⟩))
             (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.h10CToH1C L hL v) = 0 := by
   constructor
   · rintro ⟨hUr, hUi, hsol⟩
     refine ⟨(mem_H1Box3_iff L U_r).mp hUr, (mem_H1Box3_iff L U_i).mp hUi, fun v => ?_⟩
-    rw [magSchrodForm_eq_bilin hMA hMq hA_c hA_b hq_c hq_b]
+    rw [magSchrodBilin_eq_bilin hMA hMq hA_c hA_b hq_c hq_b]
     exact hsol v.ofLp.1.1.1 v.ofLp.2.1.1
       ((mem_H10Box3_iff hL v.ofLp.1.1.1).mpr ⟨v.ofLp.1.1.2, v.ofLp.1.2⟩)
       ((mem_H10Box3_iff hL v.ofLp.2.1.1).mpr ⟨v.ofLp.2.1.2, v.ofLp.2.2⟩)
@@ -421,7 +421,7 @@ private lemma isWeakMagSchrodSol_iff {L M_A M_q : ℝ} (hL : 0 < L) (hMA : 0 ≤
     let v : MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.H10CBox3 L hL :=
       WithLp.toLp 2 (⟨⟨E_r, hEr1⟩, hEr0⟩, ⟨⟨E_i, hEi1⟩, hEi0⟩)
     have hv := hsol v
-    rw [magSchrodForm_eq_bilin hMA hMq hA_c hA_b hq_c hq_b] at hv
+    rw [magSchrodBilin_eq_bilin hMA hMq hA_c hA_b hq_c hq_b] at hv
     exact hv
 
 private lemma hasEqualWeakH1MagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L)
@@ -449,8 +449,8 @@ private lemma hasEqualWeakH1MagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L
     have hsp2 := (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
       hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g).choose_spec.1
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
-    rw [magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
-      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b]
+    rw [magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b]
     exact heq g.ofLp.1.1 g.ofLp.2.1 h.ofLp.1.1 h.ofLp.2.1 U₁.ofLp.1.1 U₁.ofLp.2.1 U₂.ofLp.1.1 U₂.ofLp.2.1
       ((mem_H1Box3_iff L g.ofLp.1.1).mpr g.ofLp.1.2) ((mem_H1Box3_iff L g.ofLp.2.1).mpr g.ofLp.2.2)
       ((mem_H1Box3_iff L h.ofLp.1.1).mpr h.ofLp.1.2) ((mem_H1Box3_iff L h.ofLp.2.1).mpr h.ofLp.2.2)
@@ -488,8 +488,8 @@ private lemma hasEqualWeakH1MagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L
     have hmain := heq g h
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN at hmain
     rw [← hu1_eq, ← hu2_eq,
-      magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
-      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b] at hmain
+      magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b] at hmain
     exact hmain
 
 private lemma hasWeakH1MagDtNClose_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L)
@@ -514,8 +514,8 @@ private lemma hasWeakH1MagDtNClose_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L
     have hsp2 := (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
       hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g).choose_spec.1
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
-    rw [magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
-      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b,
+    rw [magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b,
       ← h1CNorm_eq g, ← h1CNorm_eq h]
     exact hcl g.ofLp.1.1 g.ofLp.2.1 h.ofLp.1.1 h.ofLp.2.1 U₁.ofLp.1.1 U₁.ofLp.2.1 U₂.ofLp.1.1 U₂.ofLp.2.1
       ((mem_H1Box3_iff L g.ofLp.1.1).mpr g.ofLp.1.2) ((mem_H1Box3_iff L g.ofLp.2.1).mpr g.ofLp.2.2)
@@ -554,8 +554,8 @@ private lemma hasWeakH1MagDtNClose_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL : 0 < L
     have hmain := hcl g h
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN at hmain
     rw [← hu1_eq, ← hu2_eq,
-      magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
-      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b,
+      magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b,
       ← h1CNorm_eq g, ← h1CNorm_eq h] at hmain
     exact hmain
 
@@ -589,8 +589,8 @@ private lemma hasEqualWeakH1IsakovMagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL :
     have hsp2 := (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
       hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g).choose_spec.1
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
-    rw [magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
-      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b]
+    rw [magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b]
     exact heq _ _ _ _ h1r h1i h2r h2i
       (fun x hx => ⟨congrArg Complex.re (hv₁ x hx), congrArg Complex.im (hv₁ x hx)⟩)
       (fun x hx => ⟨congrArg Complex.re (hv₂ x hx), congrArg Complex.im (hv₂ x hx)⟩)
@@ -663,8 +663,8 @@ private lemma hasEqualWeakH1IsakovMagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL :
       simpa only [hw1r, hw1i, hw2r, hw2i] using hdt
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN at hdt'
     rw [← hU1eq, ← hU2eq,
-      magSchrodForm_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
-      magSchrodForm_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b] at hdt'
+      magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
+      magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b] at hdt'
     rw [hHrE, hHiE]
     exact hdt'
 
