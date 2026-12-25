@@ -263,6 +263,15 @@ private lemma isWeakH1AnisoHarmonic_iff {L : ℝ} (hL : 0 < L) (A : AnisoMatR 3)
     obtain ⟨hE1, hE0⟩ := (mem_H10Box3_iff hL E).mp hE
     exact hharm ⟨E, hE1⟩ hE0
 
+private lemma cont_finset_sum {ι : Type*} (s : Finset ι) {f : ι → R3 → ℝ}
+    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous fun x => ∑ i ∈ s, f i x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
 private lemma h1BoxNormSmooth_eq {L : ℝ} (hL : 0 < L) {φ : R3 → ℝ} (hφ : ContDiff ℝ 1 φ) :
     ‖MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL φ hφ‖ = h1BoxNormSmooth L φ := by
   rw [← Real.sqrt_sq (norm_nonneg _),
@@ -273,7 +282,7 @@ private lemma h1BoxNormSmooth_eq {L : ℝ} (hL : 0 < L) {φ : R3 → ℝ} (hφ :
   · exact ((hφ.continuous.pow 2).continuousOn.integrableOn_compact
       (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isCompact_closedBox3 L)).mono_set
       (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 L)
-  · exact ((continuous_finset_sum _ fun j _ =>
+  · exact ((cont_finset_sum _ fun j _ =>
       ((hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const).pow 2).continuousOn.integrableOn_compact
       (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isCompact_closedBox3 L)).mono_set
       (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 L)
@@ -810,9 +819,9 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
       · have hfd : |curl3D A₁ x k - curl3D A₁ 0 k| < |curl3D A₁ 0 k| / 2 := by
           simpa [Real.dist_eq] using hr0 (lt_of_lt_of_le (Metric.mem_ball.mp hmem) (min_le_left _ _))
         have h1 : |sgn * curl3D A₁ x k - abs (curl3D A₁ 0 k)| < |curl3D A₁ 0 k| / 2 := by
-          rw [← hsgn_f0, ← mul_sub, abs_mul, hsgn_abs, one_mul]; exact hfd
+          rw [← hsgn_f0, ← mul_sub, abs_mul, hsgn_abs, one_mul, hsgn_f0]; exact hfd
         have h2 := (abs_lt.mp h1).1
-        have hmul : 0 ≤ (sgn * curl3D A₁ x k) * φ x := mul_nonneg (by linarith) b.nonneg
+        have hmul : 0 ≤ (sgn * curl3D A₁ x k) * φ x := mul_nonneg (by linarith [abs_nonneg (curl3D A₁ 0 k)]) b.nonneg
         linarith
       · have h0 : φ x = 0 := b.zero_of_le_dist (by simpa [Metric.mem_ball] using hmem)
         rw [h0, mul_zero, mul_zero]
@@ -825,7 +834,7 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
           (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 1)
       have hmono1 : ∫ x in Metric.ball (0 : R3) (r / 2), sgn * (curl3D A₁ x k * φ x) ≤
           ∫ x in boxSetND b3 1, sgn * (curl3D A₁ x k * φ x) :=
-        setIntegral_mono_set hi_box (Eventually.of_forall hpt_nn) (Eventually.of_forall hcb_sub)
+        setIntegral_mono_set hi_box (Filter.Eventually.of_forall hpt_nn) (Filter.Eventually.of_forall hcb_sub)
       have hlow_ball : ∀ x ∈ Metric.ball (0 : R3) (r / 2),
           |curl3D A₁ 0 k| / 2 ≤ sgn * (curl3D A₁ x k * φ x) := fun x hx => by
         have hfd : |curl3D A₁ x k - curl3D A₁ 0 k| < |curl3D A₁ 0 k| / 2 := by
@@ -833,7 +842,7 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
             (lt_of_lt_of_le (lt_trans (Metric.mem_ball.mp hx) (by linarith : r / 2 < r)) (min_le_left _ _))
         have hφ1 : φ x = 1 := b.one_of_mem_closedBall (Metric.ball_subset_closedBall hx)
         have h1 : |sgn * curl3D A₁ x k - abs (curl3D A₁ 0 k)| < |curl3D A₁ 0 k| / 2 := by
-          rw [← hsgn_f0, ← mul_sub, abs_mul, hsgn_abs, one_mul]; exact hfd
+          rw [← hsgn_f0, ← mul_sub, abs_mul, hsgn_abs, one_mul, hsgn_f0]; exact hfd
         have h2 := (abs_lt.mp h1).1
         rw [hφ1, mul_one]; linarith
       have hi_c : IntegrableOn (fun _ : R3 => |curl3D A₁ 0 k| / 2) (Metric.ball (0 : R3) (r / 2)) volume :=
