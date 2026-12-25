@@ -1,0 +1,13 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_recovery_3d
+#print axioms NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_full_magSchrod_uniqueness_3d
+#print axioms NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_log_stability_3d
+#print axioms NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_nonzeroField_pot_log_stability_3d
+#print axioms NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_nonlinear_magField_and_pot_witness_3d

@@ -1,0 +1,53 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_recovery_3d",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_full_magSchrod_uniqueness_3d",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_log_stability_3d",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_nonzeroField_pot_log_stability_3d",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_nonlinear_magField_and_pot_witness_3d"
+  ],
+  "definition_names": [
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.Rd",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.R3",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.b3",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.AnisoMatR",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.boxCoordEquiv",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.boxCube",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.boxPoint",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.boxSetND",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.gradVec",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.VanishesBoxBdryR",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.H1Ambient",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.jet4",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.IsH1Jet",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.H1Box3",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.H10Box3",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.h1AnisoBilin",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.IsWeakH1AnisoHarmonic",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.closedBox3",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.dirDerivR",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.curl3D",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.h1BoxNormSmooth",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.h1ValVec",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.h1GradVec",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.magCovRe",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.magCovIm",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.magSchrodBilin",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.IsWeakMagSchrodSol",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.h1CNorm",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.HasEqualWeakH1MagDtN",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.HasWeakH1MagDtNClose",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.shiftedFreq",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.shiftedMode",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.magPotTruncM",
+    "NonlinearMagneticSchrodingerCalderon3DChallenge.HasMagFourierBound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

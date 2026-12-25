@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Nonlinear 3D Magnetic Schrodinger Calderon — Joint Magnetic Field & Potential Recovery and Logarithmic Stability
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of the nonlinear 3D magnetic Schrodinger Calderon inverse boundary value problem directly in the realizable weak H^1(Q_L; C) Sobolev energy space (Sun 1993, Nakamura-Sun-Uhlmann 1995, Tzou 2008): (1) Stage 1 recovery of the magnetic field curl A_1 = curl A_2 and an explicit C^2 boundary-vanishing U(1) gauge phi (A_2 = A_1 + grad phi) from equal weak H^1 DtN maps with zero a priori equal-curl assumption; (2) full joint uniqueness recovering both curl A_1 = curl A_2 and q_1 = q_2; (3) unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 without equal-curl hypotheses; (4) unconditional O((log(1/delta))^(-2/7)) H^(-1)(Q_L) stability for q_1 - q_2 at genuinely nonzero magnetic field; and (5) explicit compactly supported C^infty nonzero-curl witnesses separating nonlinear weak H^1 magnetic DtN maps.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.AP
+  msc2020:
+  - 35R30
+  - 35J10
+sources:
+- title: An inverse boundary value problem for Schrodinger operators with vector potentials
+  authors:
+  - Ziqi Sun
+  type: paper
+  location: Transactions of the American Mathematical Society 338 (1993), no. 2, 953-969; doi:10.1090/S0002-9947-1993-1179400-1
+  relationship: adapts
+  author_endorsement: n/a
+  note: Adapts Sun's nonlinear magnetic CGO transport construction and miracle identity to realizable weak H^1(Q_L; C) magnetic Schrodinger DtN maps on the 3D cube, proving joint recovery of curl A and q up to C^2 boundary-vanishing U(1) gauge.
+- title: Global identifiability for an inverse problem for the Schrodinger equation in a magnetic field
+  authors:
+  - Gen Nakamura
+  - Ziqi Sun
+  - Gunther Uhlmann
+  type: paper
+  location: Mathematische Annalen 303 (1995), no. 3, 377-388; doi:10.1007/BF01460996
+  relationship: adapts
+  author_endorsement: n/a
+  note: Background for global magnetic Schrodinger identifiability; our formalization works under explicit C^1 smallness of A and coercivity M_A^2 - q_min < 6/L^2 with zero smallness assumption on q.
+- title: Stability estimates for coefficients of magnetic Schrodinger equation from full and partial boundary measurements
+  authors:
+  - Leo Tzou
+  type: paper
+  location: Communications in Partial Differential Equations 33 (2008), no. 11, 1911-1952; doi:10.1080/03605300802402674
+  relationship: adapts
+  author_endorsement: n/a
+  note: Adapts logarithmic stability for the 3D magnetic Schrodinger problem to explicit unconditional H^(-1)(Q_L) rates O((log(1/delta))^(-2/15)) for curl A_1 - curl A_2 and O((log(1/delta))^(-2/7)) for q_1 - q_2 at nonzero magnetic field.
+completeness:
+  scope: complete
+  note: All 5 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Formalized weak H^1(Q_L; C) magnetic Schrodinger Lax-Milgram solver, exact 3D cube Poincare lemma, U(1) gauge reduction, polar-coordinate Cauchy transform and Sun miracle identities, magnetic Faddeev CGO quasimodes, full joint (curl A, q) uniqueness, Tzou-type O((log 1/delta)^(-2/15)) field stability, O((log 1/delta)^(-2/7)) potential stability, and nonzero-curl C^infty witnesses.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
+fidelity:
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: magnetic potentials A_1, A_2 are C^2 compactly supported in Q_L satisfying explicit C^1 smallness and Lax-Milgram coercivity M_A^2 - q_min < 6/L^2 (zero smallness restriction on q_1, q_2); full uniqueness and potential stability also use HasMagFourierBound (satisfied by every smooth compactly supported A).'
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
+alignment:
+  namespace: NonlinearMagneticSchrodingerCalderon3DChallenge
+  statements:
+  - source: Stage 1 nonlinear 3D magnetic field recovery curl A_1 = curl A_2 and U(1) gauge phi from weak H^1 DtN (no equal-curl hypothesis)
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_recovery_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges weak H^1(Q_L; C) magnetic DtN equality to NonlinearMagneticFieldRecovery3D.nonlinear_magField_recovery_3D.
+  - source: Full nonlinear 3D magnetic Schrodinger uniqueness recovering both curl A_1 = curl A_2, U(1) gauge phi, and q_1 = q_2
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_full_magSchrod_uniqueness_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to NonlinearMagneticFieldRecovery3D.nonlinear_full_magSchrod_uniqueness_3D.
+  - source: Unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 (no equal-curl hypothesis)
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_log_stability_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to NonlinearMagneticFieldStability3D.nonlinear_magField_log_stability_3D.
+  - source: Unconditional O((log(1/delta))^(-2/7)) H^(-1)(Q_L) logarithmic stability for q_1 - q_2 at nonzero magnetic field
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_nonzeroField_pot_log_stability_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to NonlinearNonzeroFieldMagneticCalderon3D.nonlinear_nonzeroField_magSchrod_log_stability_3D.
+  - source: Explicit compactly supported C^infty nonzero-curl witness separating nonlinear weak H^1 magnetic DtN maps
+    lean: NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_nonlinear_magField_and_pot_witness_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to NonlinearMagneticFieldRecovery3D.concrete_nonlinear_magField_and_pot_witness_3D with explicit nonzero H^(-1) test pairing.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+related_formalizations: []
