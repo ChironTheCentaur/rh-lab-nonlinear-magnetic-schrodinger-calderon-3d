@@ -2,7 +2,7 @@
 version: v0.4
 project:
   name: "Nonlinear 3D Magnetic Schrodinger Calderon \u2014 Joint Magnetic Field & Potential Recovery and Logarithmic Stability"
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of the nonlinear 3D magnetic Schrodinger Calderon inverse boundary value problem directly in the realizable weak H^1(Q_L; C) Sobolev energy space (Sun 1993, Nakamura-Sun-Uhlmann 1995, Tzou 2008): (1) Stage 1 recovery of the magnetic field curl A_1 = curl A_2 and an explicit C^2 boundary-vanishing U(1) gauge phi (A_2 = A_1 + grad phi) from equal weak H^1 DtN maps with zero a priori equal-curl assumption; (2) full joint uniqueness recovering both curl A_1 = curl A_2 and q_1 = q_2; (3) unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 without equal-curl hypotheses; (4) unconditional O((log(1/delta))^(-2/7)) H^(-1)(Q_L) stability for q_1 - q_2 at genuinely nonzero magnetic field; and (5) explicit compactly supported C^infty nonzero-curl witnesses separating nonlinear weak H^1 magnetic DtN maps.'
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of the nonlinear 3D magnetic Schrodinger Calderon inverse boundary value problem directly in the realizable weak H^1(Q_L; C) Sobolev energy space (Sun 1993, Nakamura-Sun-Uhlmann 1995, Tzou 2008): (1) Stage 1 recovery of the magnetic field curl A_1 = curl A_2 and an explicit C^2 boundary-vanishing U(1) gauge phi (A_2 = A_1 + grad phi) from equal weak H^1 DtN maps with zero a priori equal-curl assumption; (2) full joint uniqueness recovering both curl A_1 = curl A_2 and q_1 = q_2; (3) unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 without equal-curl hypotheses; (4) quantitative O((log(1/delta))^(-2/7)) H^(-1)(Q_L) stability for q_1 - q_2 at genuinely nonzero magnetic field when curl3D A_1 = curl3D A_2 on closedBox3 L (pure-gauge difference A_1 - A_2); and (5) explicit compactly supported C^infty nonzero-curl witnesses separating nonlinear weak H^1 magnetic DtN maps.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -71,7 +71,7 @@ automation:
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: magnetic potentials A_1, A_2 are C^2 compactly supported in Q_L satisfying explicit C^1 smallness and Lax-Milgram coercivity M_A^2 - q_min < 6/L^2 (zero smallness restriction on q_1, q_2); full uniqueness and potential stability also use HasMagFourierBound (satisfied by every smooth compactly supported A).'
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: (1) the magnetic Schrodinger PDE (-i grad + A)^2 u + q u = 0 is linear in u (nonlinear in A via |A|^2); (2) magnetic potentials A_1, A_2 are C^2 compactly supported in Q_L satisfying explicit Sun-1993 C^1 smallness 6(6 sqrt(2) L M_dA + M_A)(2L) < 1/2 and Lax-Milgram coercivity M_A^2 - q_min < 6/L^2 (zero smallness restriction on q_1, q_2), plus HasMagFourierBound and hdrift_small for q recovery; (3) Theorem 4 (nonlinear_nonzeroField_pot_log_stability_3d) assumes curl3D A_1 = curl3D A_2 on closedBox3 L (equal nonzero magnetic fields up to U(1) gauge, rather than differing magnetic fields curl3D A_1 != curl3D A_2).'
 review:
   status: self-assessed
   reviewers:
