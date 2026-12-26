@@ -588,6 +588,7 @@ private lemma hasEqualWeakH1IsakovMagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL :
       hL hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b hq₁_m hcoerc1 g).choose_spec.1
     have hsp2 := (MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.exists_unique_weakMagSchrodLift
       hL hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b hq₂_m hcoerc2 g).choose_spec.1
+    dsimp only
     unfold MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.weakMagSchrodDtN
     rw [magSchrodBilin_eq_bilin hMA1 hMq hA₁_c hA₁_b hq₁_c hq₁_b,
       magSchrodBilin_eq_bilin hMA2 hMq hA₂_c hA₂_b hq₂_c hq₂_b]
@@ -619,10 +620,10 @@ private lemma hasEqualWeakH1IsakovMagDtN_iff {L M_A1 M_A2 M_q q_min : ℝ} (hL :
       fun x hx => by simp [w₁, (hvg x hx).1, (hvg x hx).2]
     have hv₂ : MathlibExt.Analysis.Scattering.PartialDataNonlinearMagneticCalderon3D.VanishesPosFace0 L w₂ :=
       fun x hx => by simp [w₂, (hvh x hx).1, (hvh x hx).2]
-    have hw1r : (fun x => (w₁ x).re) = g_re := funext fun x => by simp [w₁]
-    have hw1i : (fun x => (w₁ x).im) = g_im := funext fun x => by simp [w₁]
-    have hw2r : (fun x => (w₂ x).re) = h_re := funext fun x => by simp [w₂]
-    have hw2i : (fun x => (w₂ x).im) = h_im := funext fun x => by simp [w₂]
+    have hw1r : (Complex.reCLM ∘ w₁) = g_re := funext fun x => by simp [w₁]
+    have hw1i : (Complex.imCLM ∘ w₁) = g_im := funext fun x => by simp [w₁]
+    have hw2r : (Complex.reCLM ∘ w₂) = h_re := funext fun x => by simp [w₂]
+    have hw2i : (Complex.imCLM ∘ w₂) = h_im := funext fun x => by simp [w₂]
     have hdt := heq w₁ w₂ hw₁ hw₂ hv₁ hv₂
     let g := MathlibExt.Analysis.Scattering.MagneticSchrodingerCalderon3D.embH1Mag L hL
       g_re g_im (hgr.of_le (by norm_num)) (hgi.of_le (by norm_num))
