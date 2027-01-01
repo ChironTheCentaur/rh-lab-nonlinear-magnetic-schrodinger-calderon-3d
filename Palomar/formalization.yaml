@@ -2,7 +2,7 @@
 version: v0.4
 project:
   name: "Nonlinear 3D Magnetic Schrodinger Calderon \u2014 Joint Magnetic Field & Potential Recovery and Logarithmic Stability"
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of the nonlinear 3D magnetic Schrodinger Calderon inverse boundary value problem directly in the realizable weak H^1(Q_L; C) Sobolev energy space (Sun 1993, Nakamura-Sun-Uhlmann 1995, Tzou 2008): (1) Stage 1 recovery of the magnetic field curl A_1 = curl A_2 and an explicit C^2 boundary-vanishing U(1) gauge phi (A_2 = A_1 + grad phi) from equal weak H^1 DtN maps with zero a priori equal-curl assumption; (2) full joint uniqueness recovering both curl A_1 = curl A_2 and q_1 = q_2; (3) unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 without equal-curl hypotheses; (4) quantitative O((log(1/delta))^(-2/7)) H^(-1)(Q_L) stability for q_1 - q_2 at genuinely nonzero magnetic field when curl3D A_1 = curl3D A_2 on closedBox3 L (pure-gauge difference A_1 - A_2); and (5) explicit compactly supported C^infty nonzero-curl witnesses separating nonlinear weak H^1 magnetic DtN maps.'
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of the 3D magnetic Schrodinger Calderon inverse boundary value problem (-i grad + A)^2 u + q u = 0 (linear in u; the parameter-to-DtN map is nonlinear in A) in the weak H^1(Q_L; C) energy space (Sun 1993, Nakamura-Sun-Uhlmann 1995, Tzou 2008). All recovery and stability results assume componentwise C^2 continuous magnetic potentials with explicit bounds and smallness inequalities, continuous real electric potentials q_i with |q_i| <= M_q and q_min <= q_i on the closed cube, and coercivity M_A^2 - q_min < 6/L^2. Results: (1) from equal weak H^1 DtN pairings (no equal-curl assumption), curl A_1 = curl A_2 on the closed cube and existence of a C^2 boundary-vanishing gauge phi with A_2 = A_1 + grad phi (existence only; no formula for phi is stated); (2) joint recovery of curl A_1 = curl A_2, q_1 = q_2 and existence of such a gauge, under the additional weighted Fourier bound HasMagFourierBound L A_1 eps_A and the separate smallness inequality 2((sqrt(2)(2L)/pi) eps_A + 3 M_A1)(2L) < 1/2; (3) a uniform O((log(1/delta))^(-2/15)) estimate for curl A_1 - curl A_2 tested against C^2 functions vanishing outside Q_L, without equal-curl hypotheses; (4) a uniform O((log(1/delta))^(-2/7)) estimate for q_1 - q_2 within the equal-curl class (curl A_1 = curl A_2 on the closed cube, common field zero or nonzero) with A_1 = A_2 on and outside the cube boundary, |div A_1| <= M_div, the Fourier bound and the same eps_A smallness inequality, with constant depending on M_div and the other bounds; (5) local partial-data (data vanishing on the plane x_0 = L/2) joint recovery with existence of a C^2 boundary-vanishing gauge; and (6) witnesses: componentwise C^2, compactly supported magnetic potentials with nonzero curl at the origin and continuous electric potentials with 0 <= q <= 1 on the closed cube, separating the weak H^1 (full and partial-data) magnetic DtN pairings.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -22,7 +22,7 @@ sources:
   location: Transactions of the American Mathematical Society 338 (1993), no. 2, 953-969; doi:10.1090/S0002-9947-1993-1179400-1
   relationship: adapts
   author_endorsement: n/a
-  note: Adapts Sun's nonlinear magnetic CGO transport construction and miracle identity to realizable weak H^1(Q_L; C) magnetic Schrodinger DtN maps on the 3D cube, proving joint recovery of curl A and q up to C^2 boundary-vanishing U(1) gauge.
+  note: Adapts Sun's nonlinear magnetic CGO transport construction and miracle identity to weak H^1(Q_L; C) magnetic Schrodinger DtN pairings on the 3D cube, proving joint recovery of curl A and q together with existence of a C^2 boundary-vanishing U(1) gauge.
 - title: Global identifiability for an inverse problem for the Schrodinger equation in a magnetic field
   authors:
   - Gen Nakamura
@@ -32,7 +32,7 @@ sources:
   location: Mathematische Annalen 303 (1995), no. 3, 377-388; doi:10.1007/BF01460996
   relationship: adapts
   author_endorsement: n/a
-  note: Background for global magnetic Schrodinger identifiability; our formalization works under explicit C^1 smallness of A and coercivity M_A^2 - q_min < 6/L^2 with zero smallness assumption on q.
+  note: Background for global magnetic Schrodinger identifiability; our formalization works under explicit C^1 smallness of A, continuity of the real electric potentials, and coercivity M_A^2 - q_min < 6/L^2 (no smallness assumption on q).
 - title: Stability estimates for coefficients of magnetic Schrodinger equation from full and partial boundary measurements
   authors:
   - Leo Tzou
@@ -40,7 +40,7 @@ sources:
   location: Communications in Partial Differential Equations 33 (2008), no. 11, 1911-1952; doi:10.1080/03605300802402674
   relationship: adapts
   author_endorsement: n/a
-  note: Adapts logarithmic stability for the 3D magnetic Schrodinger problem to explicit unconditional H^(-1)(Q_L) rates O((log(1/delta))^(-2/15)) for curl A_1 - curl A_2 and O((log(1/delta))^(-2/7)) for q_1 - q_2 at nonzero magnetic field.
+  note: Adapts logarithmic stability for the 3D magnetic Schrodinger problem to uniform estimates tested against C^2 functions vanishing outside Q_L - O((log(1/delta))^(-2/15)) for curl A_1 - curl A_2 (no equal-curl hypothesis) and O((log(1/delta))^(-2/7)) for q_1 - q_2 only within the equal-curl class (curl A_1 = curl A_2, A_1 = A_2 on and outside the cube boundary, |div A_1| <= M_div, weighted Fourier bound with its eps_A smallness inequality). Tzou treats differing magnetic fields; the potential estimate here does not.
 - title: On uniqueness in the inverse conductivity problem with local data
   authors:
   - Victor Isakov
@@ -48,7 +48,7 @@ sources:
   location: Inverse Problems and Imaging 1 (2007), no. 1, 95-105; doi:10.3934/ipi.2007.1.95
   relationship: adapts
   author_endorsement: n/a
-  note: Adapts flat-face odd reflection across the inaccessible face Gamma_0 = {x_0 = L/2} to recover both curl A and q (up to U(1) gauge) from local partial-data Gamma x Gamma weak H^1 magnetic DtN pairings.
+  note: Adapts flat-face odd reflection across the inaccessible plane x_0 = L/2 to recover curl A and q, together with existence of a C^2 boundary-vanishing U(1) gauge, from local partial-data weak H^1 magnetic DtN pairings.
 completeness:
   scope: complete
   note: All 7 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
@@ -67,11 +67,11 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Formalized weak H^1(Q_L; C) magnetic Schrodinger Lax-Milgram solver, exact 3D cube Poincare lemma, U(1) gauge reduction, polar-coordinate Cauchy transform and Sun miracle identities, magnetic Faddeev CGO quasimodes, full joint (curl A, q) uniqueness, Tzou-type O((log 1/delta)^(-2/15)) field stability, O((log 1/delta)^(-2/7)) potential stability, and nonzero-curl C^infty witnesses.
+    prompting_notes: Formalized weak H^1(Q_L; C) magnetic Schrodinger Lax-Milgram solver, 3D cube Poincare lemma, U(1) gauge reduction, polar-coordinate Cauchy transform and Sun miracle identities, magnetic Faddeev CGO quasimodes, joint (curl A, q) uniqueness, O((log 1/delta)^(-2/15)) field stability, O((log 1/delta)^(-2/7)) potential stability in the equal-curl class, and nonzero-curl C^2 witnesses.
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: (1) the magnetic Schrodinger PDE (-i grad + A)^2 u + q u = 0 is linear in u (nonlinear in A via |A|^2); (2) magnetic potentials A_1, A_2 are C^2 compactly supported in Q_L satisfying explicit Sun-1993 C^1 smallness 6(6 sqrt(2) L M_dA + M_A)(2L) < 1/2 and Lax-Milgram coercivity M_A^2 - q_min < 6/L^2 (zero smallness restriction on q_1, q_2), plus HasMagFourierBound and hdrift_small for q recovery; (3) Theorem 4 (nonlinear_nonzeroField_pot_log_stability_3d) assumes curl3D A_1 = curl3D A_2 on closedBox3 L (equal nonzero magnetic fields up to U(1) gauge, rather than differing magnetic fields curl3D A_1 != curl3D A_2).'
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: (1) the magnetic Schrodinger PDE (-i grad + A)^2 u + q u = 0 is linear in u (the DtN map is nonlinear in A via |A|^2). (2) Shared hypotheses of all four recovery and stability results: componentwise C^2 continuous magnetic potentials with explicit amplitude bounds on the closed cube; CONTINUOUS real electric potentials q_i with |q_i| <= M_q and q_min <= q_i on the closed cube (bounded coercive potentials without continuity are not covered); Lax-Milgram coercivity M_Ai^2 - q_min < 6/L^2 (no smallness on q_i). (3) Field recovery, joint uniqueness, partial-data uniqueness and field stability additionally assume A_i = 0 outside Q_L, derivative bounds M_dA, M_ddA and Sun-type C^1 smallness 6(6 sqrt(2) L M_dA + M_A)(2L) < 1/2 (with (2L, 4L) in place of (L, 2L) for partial data; max M_A1 M_A2 for stability); the partial-data result also assumes q_i = 0 outside Q_L. (4) Joint uniqueness and electric-potential stability both require the weighted Fourier bound HasMagFourierBound L A_1 eps_A AND the separate smallness inequality 2((sqrt(2)(2L)/pi) eps_A + 3 M_A1)(2L) < 1/2 relating eps_A to the amplitude M_A1; a finite Fourier bound alone does not suffice. (5) Electric-potential stability (nonlinear_nonzeroField_pot_log_stability_3d) applies only to the equal-curl class: curl3D A_1 = curl3D A_2 on closedBox3 L AND A_1 = A_2 at every point on and outside the boundary of the cube; the common field may be zero or nonzero. It also requires the uniform divergence bound |div A_1| <= M_div on the closed cube; the constant C_nz is uniform over all pairs sharing the parameters L, M_A1, M_A2, M_q, M_div, q_min, eps_A and may depend on each of them, in particular on M_div. It does not cover differing magnetic fields as in Tzou 2008. (6) All gauge conclusions are existence statements: there exists a C^2 function phi vanishing on the cube boundary faces with A_2 = A_1 + grad phi; no formula or construction for phi is part of the compared statements. (7) The witnesses guarantee componentwise C^2 magnetic potentials (not C^infty) that vanish outside Q_1, and continuous electric potentials with 0 <= q <= 1 on the closed cube, with no support condition on q. (8) The stability rates are H^(-1)-type bounds tested against C^2 functions vanishing outside Q_L, measured by their H^1(Q_L) norm. (9) Earlier revisions also exposed an unused anisotropic weak-harmonicity predicate over arbitrary matrix fields; since no compared theorem used it and its Bochner-integral convention could treat non-integrable pairings as zero, it was removed from the Challenge, Solution and comparator.'
 review:
   status: self-assessed
   reviewers:
@@ -80,37 +80,37 @@ review:
 alignment:
   namespace: NonlinearMagneticSchrodingerCalderon3DChallenge
   statements:
-  - source: Stage 1 nonlinear 3D magnetic field recovery curl A_1 = curl A_2 and U(1) gauge phi from weak H^1 DtN (no equal-curl hypothesis)
+  - source: Full-data magnetic field recovery curl A_1 = curl A_2 and existence of a C^2 boundary-vanishing U(1) gauge phi from weak H^1 DtN (no equal-curl hypothesis)
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_recovery_3d
     module: Palomar.Solution
     status: proved
     note: Bridges weak H^1(Q_L; C) magnetic DtN equality to NonlinearMagneticFieldRecovery3D.nonlinear_magField_recovery_3D.
-  - source: Full nonlinear 3D magnetic Schrodinger uniqueness recovering both curl A_1 = curl A_2, U(1) gauge phi, and q_1 = q_2
+  - source: Full-data joint recovery of curl A_1 = curl A_2 and q_1 = q_2 with existence of a C^2 boundary-vanishing U(1) gauge phi, under the weighted Fourier bound and its eps_A smallness inequality
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_full_magSchrod_uniqueness_3d
     module: Palomar.Solution
     status: proved
     note: Bridges to NonlinearMagneticFieldRecovery3D.nonlinear_full_magSchrod_uniqueness_3D.
-  - source: Unconditional O((log(1/delta))^(-2/15)) H^(-1)(Q_L) logarithmic stability for curl A_1 - curl A_2 (no equal-curl hypothesis)
+  - source: Uniform O((log(1/delta))^(-2/15)) logarithmic estimate for curl A_1 - curl A_2 tested against C^2 functions vanishing outside Q_L (no equal-curl hypothesis)
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_magField_log_stability_3d
     module: Palomar.Solution
     status: proved
     note: Bridges to NonlinearMagneticFieldStability3D.nonlinear_magField_log_stability_3D.
-  - source: Unconditional O((log(1/delta))^(-2/7)) H^(-1)(Q_L) logarithmic stability for q_1 - q_2 at nonzero magnetic field
+  - source: Uniform O((log(1/delta))^(-2/7)) logarithmic estimate for q_1 - q_2 within the equal-curl class (equal curl, A_1 = A_2 on and outside the cube boundary, |div A_1| <= M_div, Fourier bound with eps_A smallness)
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.nonlinear_nonzeroField_pot_log_stability_3d
     module: Palomar.Solution
     status: proved
     note: Bridges to NonlinearNonzeroFieldMagneticCalderon3D.nonlinear_nonzeroField_magSchrod_log_stability_3D.
-  - source: Explicit compactly supported C^infty nonzero-curl witness separating nonlinear weak H^1 magnetic DtN maps
+  - source: Witness with a componentwise C^2, compactly supported nonzero-curl magnetic potential and a continuous electric potential 0 <= q <= 1 on the closed cube separating weak H^1 magnetic DtN pairings
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_nonlinear_magField_and_pot_witness_3d
     module: Palomar.Solution
     status: proved
     note: Bridges to NonlinearMagneticFieldRecovery3D.concrete_nonlinear_magField_and_pot_witness_3D with explicit nonzero H^(-1) test pairing.
-  - source: Isakov local partial-data (Gamma x Gamma) joint recovery of curl A, q, and U(1) gauge with inaccessible face x_0 = L/2
+  - source: Local partial-data joint recovery of curl A and q, with existence of a C^2 boundary-vanishing U(1) gauge, from data vanishing on the plane x_0 = L/2
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.isakov_partial_data_full_magSchrod_uniqueness_3d
     module: Palomar.Solution
     status: proved
     note: Bridges local partial-data weak H^1 magnetic DtN pairings to PartialDataNonlinearMagneticCalderon3D.isakov_partial_data_full_magSchrod_uniqueness_3D.
-  - source: Concrete nonzero-curl separation witness for Isakov local partial-data (Gamma x Gamma) weak H^1 magnetic DtN maps
+  - source: Witness with a componentwise C^2 nonzero-curl magnetic potential and continuous 0 <= q <= 1 separating local partial-data weak H^1 magnetic DtN pairings
     lean: NonlinearMagneticSchrodingerCalderon3DChallenge.concrete_isakov_partial_data_mag_witness_3d
     module: Palomar.Solution
     status: proved

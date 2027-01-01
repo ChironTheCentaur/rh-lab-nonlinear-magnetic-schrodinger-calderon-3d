@@ -10,10 +10,18 @@ noncomputable section
 namespace NonlinearMagneticSchrodingerCalderon3DChallenge
 open MeasureTheory Metric Set Matrix Real
 open scoped BigOperators RealInnerProductSpace
+/-!
+# Nonlinear 3D magnetic Schrödinger Calderón problem: compared statements
+
+All recovery and stability statements below require continuous real-valued electric potentials
+`q_i` (in addition to the bounds and coercivity), componentwise `C²` magnetic potentials, and the
+explicit smallness inequalities stated in each theorem. Gauge conclusions are existence statements
+for a `C²` boundary-vanishing gauge `φ`. The witnesses guarantee componentwise `C²` magnetic
+potentials and continuous electric potentials with the stated bounds on the closed cube.
+-/
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 abbrev b3 : OrthonormalBasis (Fin 3) ℝ R3 := EuclideanSpace.basisFun (Fin 3) ℝ
-abbrev AnisoMatR (d : ℕ) := Rd d → Matrix (Fin d) (Fin d) ℝ
 def boxCoordEquiv {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) : (Fin d → ℝ) ≃ᵐ Rd d :=
   (MeasurableEquiv.toLp 2 (Fin d → ℝ)).trans b.repr.symm.toHomeomorph.toMeasurableEquiv
 def boxCube (d : ℕ) (L : ℝ) : Set (Fin d → ℝ) :=
@@ -42,11 +50,6 @@ def H1Box3 (L : ℝ) : Set (H1Ambient L) :=
 def H10Box3 (L : ℝ) : Set (H1Ambient L) :=
   closure { U : H1Ambient L |
     ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U }
-noncomputable def h1AnisoBilin (L : ℝ) (A : AnisoMatR 3) (U V : H1Ambient L) : ℝ :=
-  ∫ x, dotProduct (fun i : Fin 3 => (U x : EuclideanSpace ℝ (Fin 4)) i.succ)
-    ((A x).mulVec (fun j : Fin 3 => (V x : EuclideanSpace ℝ (Fin 4)) j.succ)) ∂(μBox3 L)
-def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :=
-  U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
 noncomputable def closedBox3 (L : ℝ) : Set R3 :=
   boxCoordEquiv b3 '' (Set.univ.pi fun _ : Fin 3 => Set.Icc (-L / 2) (L / 2))
 noncomputable def dirDerivR (b : OrthonormalBasis (Fin 3) ℝ R3) (j : Fin 3)
@@ -120,6 +123,18 @@ def HasEqualWeakH1IsakovMagDtN (L : ℝ) (A₁ A₂ : R3 → R3) (q₁ q₂ : R3
       IsWeakMagSchrodSol L A₁ q₁ U₁r U₁i → U₁r - Gr ∈ H10Box3 L → U₁i - Gi ∈ H10Box3 L →
       IsWeakMagSchrodSol L A₂ q₂ U₂r U₂i → U₂r - Gr ∈ H10Box3 L → U₂i - Gi ∈ H10Box3 L →
       magSchrodBilin L A₁ q₁ U₁r U₁i Hr Hi = magSchrodBilin L A₂ q₂ U₂r U₂i Hr Hi
+/-- Magnetic-field recovery and existence of a boundary-vanishing gauge (full data).
+
+Hypotheses: `0 < L`; `A₁, A₂` are componentwise `C²`, continuous, and vanish at every point outside
+`boxSetND b3 L`; on `closedBox3 L` they satisfy `‖A_i‖ ≤ M_Ai`, first-derivative bounds `M_dA`,
+second-derivative bounds `M_ddA`, and the smallness inequalities
+`6 * (6 * √2 * L * M_dA + M_Ai) * (2 * L) < 1 / 2`; `q₁, q₂` are continuous real-valued with
+`|q_i| ≤ M_q` and `q_min ≤ q_i` on `closedBox3 L`; coercivity `M_Ai ^ 2 - q_min < 6 / L ^ 2`; and the
+weak `H¹` magnetic DtN pairings agree (`HasEqualWeakH1MagDtN`). No equal-curl hypothesis is assumed.
+
+Conclusion: `curl3D A₁ = curl3D A₂` on `closedBox3 L`, and there EXISTS a `C²` function `φ` vanishing on
+the boundary faces of the cube with `A₂ = A₁ + ∇φ` everywhere. This is an existence statement only;
+no formula or construction for `φ` is part of the statement. -/
 theorem nonlinear_magField_recovery_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : ℝ} (hL : 0 < L)
     (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMdA : 0 ≤ M_dA) (hMddA : 0 ≤ M_ddA) (hMq : 0 ≤ M_q)
     {A₁ A₂ : R3 → R3}
@@ -143,6 +158,19 @@ theorem nonlinear_magField_recovery_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : ℝ} 
     (∀ x ∈ closedBox3 L, curl3D A₁ x = curl3D A₂ x) ∧
     (∃ φ : R3 → ℝ, ContDiff ℝ 2 φ ∧ VanishesBoxBdryR L φ ∧
       ∀ x : R3, A₂ x = A₁ x + WithLp.toLp 2 (gradVec φ x)) := by sorry
+/-- Joint recovery of the magnetic field and the electric potential (full data).
+
+Hypotheses: all hypotheses of `nonlinear_magField_recovery_3d` (componentwise `C²`, continuous,
+compactly supported `A_i` with bounds `M_Ai`, `M_dA`, `M_ddA` and the smallness inequalities
+`6 * (6 * √2 * L * M_dA + M_Ai) * (2 * L) < 1 / 2`; continuous real `q_i` with `|q_i| ≤ M_q`,
+`q_min ≤ q_i` on `closedBox3 L`; coercivity `M_Ai ^ 2 - q_min < 6 / L ^ 2`; equal weak `H¹` magnetic
+DtN pairings), PLUS the weighted Fourier bound `HasMagFourierBound L A₁ ε_A` with `0 ≤ ε_A` AND the
+separate smallness inequality `2 * ((√2 * (2 * L) / π) * ε_A + 3 * M_A1) * (2 * L) < 1 / 2` linking
+`ε_A` and the amplitude bound `M_A1`. A finite Fourier bound alone is not sufficient.
+
+Conclusion: `curl3D A₁ = curl3D A₂` and `q₁ = q₂` on `closedBox3 L`, and there EXISTS a `C²` function
+`φ` vanishing on the boundary faces of the cube with `A₂ = A₁ + ∇φ` (existence only; no formula for
+`φ` is part of the statement). -/
 theorem nonlinear_full_magSchrod_uniqueness_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min ε_A : ℝ} (hL : 0 < L)
     (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMdA : 0 ≤ M_dA) (hMddA : 0 ≤ M_ddA)
     (hMq : 0 ≤ M_q) (hεA : 0 ≤ ε_A)
@@ -170,6 +198,16 @@ theorem nonlinear_full_magSchrod_uniqueness_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min
     (∀ x ∈ closedBox3 L, q₁ x = q₂ x) ∧
     (∃ φ : R3 → ℝ, ContDiff ℝ 2 φ ∧ VanishesBoxBdryR L φ ∧
       ∀ x : R3, A₂ x = A₁ x + WithLp.toLp 2 (gradVec φ x)) := by sorry
+/-- Logarithmic stability estimate for the magnetic field (no equal-curl hypothesis).
+
+For fixed `0 < L`, nonnegative bounds `M_A1, M_A2, M_dA, M_ddA, M_q`, the smallness inequality
+`6 * (6 * √2 * L * M_dA + max M_A1 M_A2) * (2 * L) < 1 / 2` and coercivity
+`M_Ai ^ 2 - q_min < 6 / L ^ 2`, there is a constant `C_mag ≥ 0` (depending only on these parameters)
+such that for every `0 < δ ≤ 1 / 4`, all componentwise `C²`, continuous `A_i` vanishing outside
+`boxSetND b3 L` with the stated bounds on `closedBox3 L`, all continuous real `q_i` with `|q_i| ≤ M_q`
+and `q_min ≤ q_i` on `closedBox3 L`, and `δ`-close weak `H¹` magnetic DtN pairings, every component of
+`curl3D A₁ - curl3D A₂` tested against a `C²` function `φ` vanishing outside `boxSetND b3 L` is bounded
+by `C_mag * (log (1 / δ)) ^ (-2 / 15) * h1BoxNormSmooth L φ` (an `H⁻¹`-type bound tested on such `φ`). -/
 theorem nonlinear_magField_log_stability_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : ℝ} (hL : 0 < L)
     (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMdA : 0 ≤ M_dA) (hMddA : 0 ≤ M_ddA) (hMq : 0 ≤ M_q)
     (hsmall : 6 * (6 * Real.sqrt 2 * L * M_dA + max M_A1 M_A2) * (2 * L) < 1 / 2)
@@ -191,6 +229,22 @@ theorem nonlinear_magField_log_stability_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : 
           ∀ (k : Fin 3) (φ : R3 → ℝ), ContDiff ℝ 2 φ → (∀ x : R3, x ∉ boxSetND b3 L → φ x = 0) →
             |∫ x in boxSetND b3 L, (curl3D A₁ x k - curl3D A₂ x k) * φ x| ≤
               C_mag * (Real.log (1 / δ)) ^ (-(2 / 15 : ℝ)) * h1BoxNormSmooth L φ := by sorry
+/-- Logarithmic stability estimate for the electric potential within the equal-curl class.
+
+For fixed `0 < L`, nonnegative `M_A1, M_A2, M_q, M_div, ε_A`, the smallness inequality
+`2 * ((√2 * (2 * L) / π) * ε_A + 3 * M_A1) * (2 * L) < 1 / 2` linking `ε_A` and `M_A1`, and coercivity
+`M_Ai ^ 2 - q_min < 6 / L ^ 2`, there is a constant `C_nz ≥ 0`, which may depend on all of these
+parameters (in particular on the divergence bound `M_div`), such that for every `0 < δ ≤ 1 / 4` and all
+componentwise `C²`, continuous `A₁, A₂` with `‖A_i‖ ≤ M_Ai` on `closedBox3 L`, the uniform divergence
+bound `|div A₁| ≤ M_div` on `closedBox3 L`, EXTERIOR AGREEMENT `A₁ x = A₂ x` at every `x` on and
+outside the boundary of the open cube, EQUAL CURL `curl3D A₁ = curl3D A₂` on `closedBox3 L`, and the
+weighted Fourier bound `HasMagFourierBound L A₁ ε_A`; all continuous real `q_i` with `|q_i| ≤ M_q` and
+`q_min ≤ q_i` on `closedBox3 L`; and `δ`-close weak `H¹` magnetic DtN pairings, the difference
+`q₁ - q₂` tested against a `C²` function `φ` vanishing outside `boxSetND b3 L` is bounded by
+`C_nz * (log (1 / δ)) ^ (-2 / 7) * h1BoxNormSmooth L φ`.
+
+The common magnetic field `curl3D A₁ = curl3D A₂` may be zero or nonzero. The estimate does not cover
+pairs with different magnetic fields, nor equal-curl pairs that differ on or outside the boundary. -/
 theorem nonlinear_nonzeroField_pot_log_stability_3d {L M_A1 M_A2 M_q M_div q_min ε_A : ℝ}
     (hL : 0 < L) (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMq : 0 ≤ M_q)
     (hMdiv : 0 ≤ M_div) (hεA : 0 ≤ ε_A)
@@ -211,6 +265,17 @@ theorem nonlinear_nonzeroField_pot_log_stability_3d {L M_A1 M_A2 M_q M_div q_min
           ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → (∀ x : R3, x ∉ boxSetND b3 L → φ x = 0) →
             |∫ x in boxSetND b3 L, (q₁ x - q₂ x) * φ x| ≤
               C_nz * (Real.log (1 / δ)) ^ (-(2 / 7 : ℝ)) * h1BoxNormSmooth L φ := by sorry
+/-- Non-vacuity witness on the cube `Q₁` (full data).
+
+Asserts existence of a magnetic potential `A₁` that is componentwise `C²` (only `C²` regularity is
+guaranteed by this statement), continuous, vanishes outside `boxSetND b3 1`, satisfies the bounds
+`M_A, M_dA, M_ddA`, the smallness inequality `6 * (6 * √2 * 1 * M_dA + M_A) * (2 * 1) < 1 / 2`, the
+Fourier bound `HasMagFourierBound 1 A₁ ε_A` with the smallness inequality
+`2 * ((√2 * (2 * 1) / π) * ε_A + 3 * M_A) * (2 * 1) < 1 / 2`, coercivity with `q_min = 0`, and
+`curl3D A₁ 0 ≠ 0`; of a continuous electric potential `q` with `0 ≤ q ≤ 1` on `closedBox3 1` (no support
+condition on `q` is stated); and of a `C²` test function `φ` vanishing outside `boxSetND b3 1`, such that
+the weak `H¹` magnetic DtN pairings of `(A₁, 0)` and `(0, 0)` differ, those of `(A₁, 0)` and `(A₁, q)`
+differ, and the curl of `A₁` pairs nontrivially with `φ`. -/
 theorem concrete_nonlinear_magField_and_pot_witness_3d :
     ∃ (A₁ : R3 → R3) (q φ : R3 → ℝ) (k : Fin 3) (M_A M_dA M_ddA ε_A : ℝ),
       0 ≤ M_A ∧ 0 ≤ M_dA ∧ 0 ≤ M_ddA ∧ 0 ≤ ε_A ∧
@@ -229,6 +294,18 @@ theorem concrete_nonlinear_magField_and_pot_witness_3d :
       ¬ HasEqualWeakH1MagDtN 1 A₁ (fun _ => 0) (fun _ => 0) (fun _ => 0) ∧
       ¬ HasEqualWeakH1MagDtN 1 A₁ A₁ (fun _ => 0) q ∧
       (∫ x in boxSetND b3 1, (curl3D A₁ x k - curl3D (fun _ => 0) x k) * φ x) ≠ 0 := by sorry
+/-- Local partial-data joint recovery and existence of a boundary-vanishing gauge.
+
+Hypotheses: `0 < L`; componentwise `C²`, continuous `A_i` vanishing outside `boxSetND b3 L` with bounds
+`M_Ai`, `M_dA`, `M_ddA` on `closedBox3 L` and the smallness inequalities
+`6 * (6 * √2 * (2 * L) * M_dA + M_Ai) * (4 * L) < 1 / 2`; continuous real `q_i` vanishing outside
+`boxSetND b3 L` with `|q_i| ≤ M_q` and `q_min ≤ q_i` on `closedBox3 L`; coercivity
+`M_Ai ^ 2 - q_min < 6 / L ^ 2`; and equal weak `H¹` magnetic DtN pairings for all `C²` Dirichlet data and
+test data vanishing on the plane `x 0 = L / 2` (`HasEqualWeakH1IsakovMagDtN`).
+
+Conclusion: `curl3D A₁ = curl3D A₂` and `q₁ = q₂` on `closedBox3 L`, and there EXISTS a `C²` function
+`φ` vanishing on the boundary faces of the cube with `A₂ = A₁ + ∇φ` (existence only; no formula for
+`φ` is part of the statement). -/
 theorem isakov_partial_data_full_magSchrod_uniqueness_3d {L M_A1 M_A2 M_dA M_ddA M_q q_min : ℝ}
     (hL : 0 < L) (hMA1 : 0 ≤ M_A1) (hMA2 : 0 ≤ M_A2) (hMdA : 0 ≤ M_dA) (hMddA : 0 ≤ M_ddA)
     (hMq : 0 ≤ M_q) {A₁ A₂ : R3 → R3}
@@ -257,6 +334,14 @@ theorem isakov_partial_data_full_magSchrod_uniqueness_3d {L M_A1 M_A2 M_dA M_ddA
     (∀ x ∈ closedBox3 L, q₁ x = q₂ x) ∧
     (∃ φ : R3 → ℝ, ContDiff ℝ 2 φ ∧ VanishesBoxBdryR L φ ∧
       ∀ x : R3, A₂ x = A₁ x + WithLp.toLp 2 (gradVec φ x)) := by sorry
+/-- Non-vacuity witness on `Q₁` for the local partial-data pairings.
+
+Asserts existence of a componentwise `C²` (only `C²` is guaranteed), continuous `A₁` vanishing outside
+`boxSetND b3 1` with bounds `M_A, M_dA, M_ddA`, the smallness inequality
+`6 * (6 * √2 * (2 * 1) * M_dA + M_A) * (4 * 1) < 1 / 2`, coercivity with `q_min = 0`, and
+`curl3D A₁ 0 ≠ 0`, and of a continuous `q` with `0 ≤ q ≤ 1` on `closedBox3 1` (no support condition on `q`
+is stated), such that the local partial-data pairings of `(A₁, 0)` and `(0, 0)` differ and those of
+`(A₁, 0)` and `(A₁, q)` differ. -/
 theorem concrete_isakov_partial_data_mag_witness_3d :
     ∃ (A₁ : R3 → R3) (q : R3 → ℝ) (M_A M_dA M_ddA : ℝ),
       0 ≤ M_A ∧ 0 ≤ M_dA ∧ 0 ≤ M_ddA ∧

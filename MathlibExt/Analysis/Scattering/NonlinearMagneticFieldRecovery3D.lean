@@ -6364,7 +6364,8 @@ theorem nonlinear_full_magSchrod_uniqueness_3D
   exact ⟨hcurl_eq, hq_eq, hgauge⟩
 
 /-- **Explicit Non-Vacuous Full Magnetic-Field + Electric-Potential Witness on `Q₁`:**
-Constructs a concrete compactly supported `C^∞` magnetic potential `A₁` with **NONZERO curl**
+Asserts existence of a compactly supported, componentwise `C²` magnetic potential `A₁` (the statement
+guarantees only `C²` regularity) with **NONZERO curl**
 (`curl3D A₁ 0 ≠ 0`) satisfying EVERY hypothesis of `nonlinear_full_magSchrod_uniqueness_3D` on `Q₁`,
 and proves BOTH:
 1. **Magnetic-field separation:** `weakMagSchrodDtN (A₁, 0) ≠ weakMagSchrodDtN (0, 0)` on
